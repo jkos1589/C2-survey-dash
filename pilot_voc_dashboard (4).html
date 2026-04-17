@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BenefitFlow | C2 Pilot Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F7F4EF; --ink:#1A1A2E; --muted:#6B7280; --dim:#9CA3AF;
+  --surface:#EFEAE2; --card:#FFFFFF; --border:rgba(0,0,0,0.08);
+  --blue:#2563EB; --green:#059669; --amber:#D97706; --red:#DC2626;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;min-height:100vh;font-size:15px;line-height:1.5}
+.page{max-width:960px;margin:0 auto;padding:0 28px 80px}
+.header{padding:40px 0 36px;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:20px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-weight:700;font-size:13px;color:#fff;letter-spacing:-.5px}
+.brand-name{font-weight:600;font-size:14px;color:var(--muted)}
+.header-date{font-size:12px;color:var(--dim)}
+.hero{padding:48px 0 0}
+.hero-label{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--blue);font-weight:600;margin-bottom:10px}
+.hero-title{font-family:'Inter',sans-serif;font-size:clamp(42px,7vw,68px);font-weight:800;line-height:1.05;margin-bottom:32px;letter-spacing:-1.5px}
+.hero-stats{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.hero-stat{flex:1;padding:24px 0 24px 28px;border-right:1px solid var(--border)}
+.hero-stat:first-child{padding-left:0}
+.hero-stat:last-child{border-right:none}
+.hero-stat-val{font-family:'Inter',sans-serif;font-size:36px;font-weight:700;line-height:1;margin-bottom:5px}
+.hero-stat-label{font-size:11px;color:var(--muted);line-height:1.3;max-width:120px}
+.tabs{display:flex;justify-content:center;border-bottom:1px solid var(--border)}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;padding:18px 22px;cursor:pointer;display:flex;align-items:center;gap:8px;position:relative;bottom:-1px;transition:color .15s}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--blue)}
+.tab-count{background:rgba(75,139,244,.15);color:var(--blue);font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.panel{display:none;padding-top:40px}
+.panel.active{display:block;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.pref-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:16px}
+.pref-label-wrap h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.pref-label-wrap p{font-size:13px;color:var(--dim)}
+.pref-input-wrap{display:flex;align-items:baseline;gap:3px}
+.pref-num-input{width:110px;background:none;border:2px solid transparent;border-radius:8px;color:var(--green);font-family:'Inter',sans-serif;font-size:48px;font-weight:700;text-align:right;outline:none;padding:2px 6px;transition:background .15s,border-color .15s;-moz-appearance:textfield;line-height:1}
+.pref-num-input::-webkit-outer-spin-button,.pref-num-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.pref-num-input:hover{background:rgba(255,255,255,.04)}
+.pref-num-input:focus{background:rgba(255,255,255,.06);border-color:var(--green)}
+.pref-pct-sym{font-family:'Inter',sans-serif;font-size:48px;font-weight:700;color:var(--green);line-height:1}
+.revenue-hero{background:linear-gradient(135deg,rgba(34,201,123,.10),rgba(34,201,123,.03));border:1px solid rgba(34,201,123,.2);border-radius:16px;padding:32px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:16px;flex-wrap:wrap}
+.revenue-hero-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--green);font-weight:700;margin-bottom:8px}
+.revenue-hero-q{font-family:'Inter',sans-serif;font-size:20px;font-weight:300;color:var(--ink);line-height:1.4;max-width:460px}
+.revenue-hero-meta{display:flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:var(--dim)}
+.revenue-hero-right{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0}
+.score-hero-input{width:120px;background:none;border:2px solid transparent;border-radius:10px;color:var(--green);font-family:'Inter',sans-serif;font-size:52px;font-weight:700;text-align:center;outline:none;padding:4px 8px;transition:background .15s,border-color .15s;-moz-appearance:textfield;line-height:1}
+.score-hero-input::-webkit-outer-spin-button,.score-hero-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.score-hero-input:hover{background:rgba(255,255,255,.04)}
+.score-hero-input:focus{background:rgba(255,255,255,.06);border-color:var(--green)}
+.score-hero-label{font-size:11px;color:var(--dim);letter-spacing:.5px}
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.score-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 20px 22px;transition:border-color .2s,opacity .2s;text-align:center;display:flex;flex-direction:column;align-items:center;position:relative;}
+.score-card:hover{border-color:rgba(0,0,0,.15)}
+.score-card.hidden-card{opacity:0.35;filter:blur(3px);}
+.score-card.locked-card .score-num-editable{cursor:default;pointer-events:none;border-bottom-color:transparent;}
+.card-controls{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:0;transition:opacity .15s;}
+.score-card:hover .card-controls{opacity:1;}
+.stat-card-wrap{position:relative;}
+.stat-card-wrap .card-controls{opacity:0;transition:opacity .15s;}
+.stat-card-wrap:hover .card-controls{opacity:1;}
+.stat-card-wrap.hidden-card{opacity:0.35;filter:blur(3px);}
+.stat-card-wrap.locked-card [contenteditable]{cursor:default;pointer-events:none;border-bottom-color:transparent;}
+.ctrl-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;transition:all .15s;line-height:1;}
+.ctrl-btn:hover{background:var(--surface);color:var(--ink);}
+.ctrl-btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+.survey-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:16px;}
+.edit-mode-badge{font-size:11px;color:var(--muted);font-weight:500;padding:5px 12px;border:1px solid var(--border);border-radius:20px;cursor:pointer;transition:all .15s;background:var(--bg);}
+.edit-mode-badge.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.score-num-editable{font-family:'Inter',sans-serif;font-size:60px;font-weight:900;line-height:1;outline:none;border-bottom:3px solid rgba(0,0,0,0.1);padding:0 6px;display:inline-block;cursor:text;transition:border-color .15s;margin-bottom:14px;min-width:40px;text-align:center}
+.score-num-editable:focus{border-bottom-color:currentColor}
+.score-num-editable.blue{color:var(--blue)}
+.score-num-editable.green{color:var(--green)}
+.score-card-q{font-family:'Inter',sans-serif;font-size:15px;font-weight:300;color:var(--ink);line-height:1.4;margin-bottom:14px}
+.score-card-footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:auto}
+.score-track{width:80px;height:3px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.score-fill.blue{background:var(--blue)}
+.score-fill.green{background:var(--green)}
+.score-resp-input{width:32px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:5px;color:var(--dim);font-size:11px;padding:2px 4px;text-align:center;outline:none;-moz-appearance:textfield}
+.score-resp-input::-webkit-outer-spin-button,.score-resp-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.score-resp-label{font-size:11px;color:var(--dim)}
+.pie-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:12px}
+.pie-section-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.pie-section-title{font-family:'Inter',sans-serif;font-size:20px;font-weight:700;margin-bottom:3px}
+.pie-section-sub{font-size:12px;color:var(--muted)}
+.pie-body{display:flex;gap:36px;align-items:center;flex-wrap:wrap}
+.pie-legend-row{display:flex;align-items:center;gap:10px}
+.pie-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.pie-firm-input{flex:1;background:none;border:none;color:var(--ink);font-family:'Inter',sans-serif;font-size:13px;outline:none;min-width:0}
+.pie-count-input{width:38px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:5px;color:var(--ink);font-size:12px;padding:3px 5px;text-align:center;outline:none;-moz-appearance:textfield}
+.pie-count-input::-webkit-outer-spin-button,.pie-count-input::-webkit-inner-spin-button{-webkit-appearance:none}
+.panel-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.panel-desc{font-size:14px;color:var(--muted)}
+.quote-list{display:flex;flex-direction:column;gap:16px}
+.quote-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px 32px 24px;position:relative;transition:border-color .2s}
+.quote-card:hover{border-color:rgba(255,255,255,.1)}
+.q-mark{font-family:'Inter',sans-serif;font-size:80px;line-height:.6;color:rgba(37,99,235,.12);position:absolute;top:24px;left:28px;user-select:none;pointer-events:none}
+.quote-text{font-family:'Inter',sans-serif;font-size:18px;font-weight:300;line-height:1.6;color:var(--ink);margin-bottom:20px;padding-top:24px;position:relative;z-index:1}
+.quote-highlight{background:rgba(37,99,235,.1);color:#1D4ED8;border-radius:4px;padding:1px 5px;font-style:normal;font-weight:600}
+.quote-footer{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap;gap:12px}
+.quote-speaker{display:flex;align-items:center;gap:12px}
+.speaker-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.speaker-name{font-size:14px;font-weight:600}
+.speaker-role{font-size:12px;color:var(--muted)}
+.quote-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500}
+.tag-call{background:rgba(75,139,244,.12);color:var(--blue)}
+.tag-date{background:rgba(255,255,255,.05);color:var(--dim)}
+.quote-context{margin-top:12px;padding:10px 14px;border-left:2px solid rgba(37,99,235,.25);border-radius:0 6px 6px 0;background:rgba(0,0,0,.03);font-size:12px;color:var(--muted);line-height:1.5}
+.filter-bar{display:flex;gap:6px}
+.chip{background:none;border:1px solid var(--border);color:var(--muted);border-radius:20px;padding:6px 14px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s}
+.chip.active,.chip:hover{border-color:var(--blue);color:var(--blue);background:rgba(75,139,244,.1)}
+.comment-list{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.comment-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;display:flex;gap:14px;transition:border-color .15s}
+.comment-card:hover{border-color:rgba(255,255,255,.1)}
+.comment-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.comment-icon.email{background:rgba(245,166,35,.12)}
+.comment-icon.survey{background:rgba(75,139,244,.12)}
+.comment-icon.note{background:rgba(34,201,123,.12)}
+.comment-body{flex:1;min-width:0}
+.comment-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px}
+.comment-from{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.source-badge{font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:2px 7px;border-radius:20px;font-weight:600}
+.badge-email{background:rgba(245,166,35,.1);color:var(--amber)}
+.badge-survey{background:rgba(75,139,244,.1);color:var(--blue)}
+.badge-note{background:rgba(34,201,123,.1);color:var(--green)}
+.comment-date{font-size:11px;color:var(--dim)}
+.comment-text{font-size:14px;color:var(--muted);line-height:1.55}
+.card-actions{display:flex;gap:5px;opacity:0;transition:opacity .15s}
+.quote-card:hover .card-actions,.comment-card:hover .card-actions{opacity:1}
+.icon-btn{width:28px;height:28px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:6px;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;transition:all .15s}
+.icon-btn:hover{background:rgba(255,255,255,.09);color:var(--ink)}
+.icon-btn.del:hover{background:rgba(239,68,68,.1);color:var(--red);border-color:rgba(239,68,68,.2)}
+.btn-primary{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s;display:flex;align-items:center;gap:7px}
+.btn-primary:hover{opacity:.88}
+.empty{text-align:center;padding:60px 20px;color:var(--dim)}
+.empty .em-icon{font-size:32px;margin-bottom:10px}
+.empty p{font-size:14px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal-box{background:#FFFFFF;border:1px solid rgba(0,0,0,0.1);border-radius:20px;padding:32px;width:520px;max-width:93vw;max-height:90vh;overflow-y:auto;animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-title{font-family:'Inter',sans-serif;font-size:22px;font-weight:700;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:7px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;padding:10px 14px;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.field textarea{resize:vertical;min-height:80px}
+.field select option{background:#1C2230}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.btn-cancel{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:10px 18px;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-cancel:hover{border-color:var(--blue);color:var(--ink)}
+@media(max-width:640px){.page{padding:0 16px 60px}.hero-stats{flex-direction:column}.hero-stat{border-right:none;border-bottom:1px solid var(--border);padding:20px 0}.score-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-mark">BF</div>
+    <div class="brand-name">BenefitFlow</div>
+  </div>
+  <div class="header-date">Pilot Period: Feb 2, 2026 – Apr 27, 2026</div>
+</div>
+
+<div class="hero">
+  <div class="hero-title" id="firmName">C2 Solutions</div>
+  <div class="hero-label">Pilot Report</div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-val">7</div>
+      <div class="hero-stat-label">Active C2 Firms in Pilot</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">70+</div>
+      <div class="hero-stat-label">Individual Pilot Users</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-val">1,000s</div>
+      <div class="hero-stat-label">Searches Queried within BenefitFlow</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('survey',this)">Survey Data <span class="tab-count" id="surveyCount">1</span></button>
+  <button class="tab-btn" onclick="switchTab('transcripts',this)">Transcript Clips <span class="tab-count" id="transcriptCount">5</span></button>
+  <button class="tab-btn" onclick="switchTab('comments',this)">Emails &amp; Comments <span class="tab-count" id="commentCount">0</span></button>
+</div>
+
+<!-- SURVEY -->
+<div id="tab-survey" class="panel active">
+
+  <!-- Survey toolbar -->
+  <div class="survey-toolbar">
+    <span style="font-size:12px;color:var(--muted);">Hover any card to hide or lock it</span>
+  </div>
+
+  <!-- Bold statement cards -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+
+    <!-- Card 1: Platform Preference -->
+    <div class="stat-card-wrap" id="statCard_pref">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px 28px;display:flex;flex-direction:column;gap:0;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--green);border-radius:3px 3px 0 0;"></div>
+        <div style="display:flex;align-items:baseline;justify-content:center;gap:4px;margin-bottom:16px;line-height:1;">
+          <span contenteditable="true" id="prefPctInput"
+            style="min-width:60px;max-width:180px;color:var(--green);font-family:'Inter',sans-serif;font-size:72px;font-weight:900;outline:none;text-align:center;display:inline-block;border-bottom:3px solid rgba(5,150,105,0.3);padding:0 4px;line-height:1;cursor:text;transition:border-color .15s;"
+            onfocus="this.style.borderColor='var(--green)'"
+            onblur="this.style.borderColor='rgba(5,150,105,0.3)';savePrefPcts()">100</span>
+          <span style="font-family:'Inter',sans-serif;font-size:72px;font-weight:900;color:var(--green);line-height:1;">%</span>
+        </div>
+        <div style="font-family:'Inter',sans-serif;font-size:17px;font-weight:300;color:var(--ink);line-height:1.45;text-align:center;">
+          of respondents prefer BenefitFlow <em style="font-style:normal;font-weight:700;">over their current solution</em>
+        </div>
+      </div>
+      <div class="card-controls">
+        <button class="ctrl-btn" id="hide_pref" onclick="toggleStatCard('pref','hide')" title="Hide">👁</button>
+        <button class="ctrl-btn" id="lock_pref" onclick="toggleStatCard('pref','lock')" title="Lock">🔓</button>
+      </div>
+    </div>
+
+    <!-- Card 2: Close More Business -->
+    <div class="stat-card-wrap" id="statCard_close">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px 28px;display:flex;flex-direction:column;gap:0;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue);border-radius:3px 3px 0 0;"></div>
+        <div style="display:flex;align-items:baseline;justify-content:center;gap:4px;margin-bottom:16px;line-height:1;">
+          <span contenteditable="true" id="closePctInput"
+            style="min-width:60px;max-width:180px;color:var(--blue);font-family:'Inter',sans-serif;font-size:72px;font-weight:900;outline:none;text-align:center;display:inline-block;border-bottom:3px solid rgba(37,99,235,0.3);padding:0 4px;line-height:1;cursor:text;transition:border-color .15s;"
+            onfocus="this.style.borderColor='var(--blue)'"
+            onblur="this.style.borderColor='rgba(37,99,235,0.3)';savePrefPcts()">100</span>
+          <span style="font-family:'Inter',sans-serif;font-size:72px;font-weight:900;color:var(--blue);line-height:1;">%</span>
+        </div>
+        <div style="font-family:'Inter',sans-serif;font-size:17px;font-weight:300;color:var(--ink);line-height:1.45;text-align:center;">
+          of respondents believe BenefitFlow will help them <em style="font-style:normal;font-weight:700;">close more business in 2026</em>
+        </div>
+      </div>
+      <div class="card-controls">
+        <button class="ctrl-btn" id="hide_close" onclick="toggleStatCard('close','hide')" title="Hide">👁</button>
+        <button class="ctrl-btn" id="lock_close" onclick="toggleStatCard('close','lock')" title="Lock">🔓</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="revenueHero" style="display:none;"></div>
+  <div class="score-grid" id="scoreCards"></div>
+  <div style="text-align:center;margin-bottom:16px;">
+    <button class="btn-primary" onclick="openAddCardModal()" style="background:var(--surface);color:var(--ink);border:1px dashed var(--border);">+ Add Card</button>
+  </div>
+  <div id="openResponses"></div>
+  <div class="pie-section">
+    <div class="pie-section-header">
+      <div>
+        <div class="pie-section-title">Responses by Member Firm</div>
+        <div class="pie-section-sub" id="pieResponseCount"></div>
+      </div>
+      <button class="btn-primary" onclick="addPieFirm()">+ Add Firm</button>
+    </div>
+    <div class="pie-body">
+      <canvas id="pieCanvas" width="200" height="200" style="flex-shrink:0;"></canvas>
+      <div id="pieLegend" style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSCRIPTS -->
+<div id="tab-transcripts" class="panel">
+  <div class="panel-toolbar">
+    <div class="panel-desc">Direct quotes from <strong id="callCount2">10</strong> recorded calls.</div>
+    <button class="btn-primary" onclick="openQuoteModal()">+ Add Clip</button>
+  </div>
+  <div class="quote-list" id="quotesList"></div>
+</div>
+
+<!-- COMMENTS -->
+<div id="tab-comments" class="panel">
+  <div class="panel-toolbar">
+    <div class="filter-bar">
+      <button class="chip active" onclick="filterComments('all',this)">All</button>
+      <button class="chip" onclick="filterComments('email',this)">Email</button>
+      <button class="chip" onclick="filterComments('survey',this)">Survey Free Form</button>
+      <button class="chip" onclick="filterComments('note',this)">Note</button>
+    </div>
+    <button class="btn-primary" onclick="openModal()">+ Add Feedback</button>
+  </div>
+  <div class="comment-list" id="commentsList">
+    <div class="empty"><div class="em-icon">💬</div><p>No feedback yet — add emails, survey responses, or notes above.</p></div>
+  </div>
+</div>
+
+</div>
+
+<!-- ADD CARD MODAL -->
+<div class="overlay" id="addCardOverlay">
+  <div class="modal-box">
+    <div class="modal-title">Add Stat Card</div>
+    <div class="field">
+      <label>Statement Text</label>
+      <textarea id="newCardText" placeholder="e.g. of respondents said BenefitFlow saved them time" style="min-height:80px;"></textarea>
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <select id="newCardColor">
+        <option value="green">Green</option>
+        <option value="blue">Blue</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Starting %</label>
+      <input type="number" id="newCardPct" min="0" max="100" value="90" placeholder="0–100">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddCardModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveNewCard()">Add Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- SURVEY MODAL -->
+<div class="overlay" id="surveyModalOverlay">
+  <div class="modal-box" style="width:600px;">
+    <div class="modal-title" id="surveyModalTitle">Add Survey Response</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="field" style="margin-bottom:0;"><label>Name</label><input type="text" id="sInputName" placeholder="Jane Smith"></div>
+      <div class="field" style="margin-bottom:0;"><label>Firm</label><input type="text" id="sInputFirm" placeholder="M3 Insurance"></div>
+    </div>
+    <div class="field" style="margin-top:12px;"><label>Platform Preference</label>
+      <select id="sInputPreference"><option value="BenefitFlow">✓ BenefitFlow</option><option value="Current Solution">Current Solution</option></select>
+    </div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;font-weight:600;">Scores (1–10)</div>
+    <div id="sScoreFields"></div>
+    <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;font-weight:600;">Open-Ended</div>
+    <div id="sOpenEndedFields"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSurveyModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveSurveyResponse()">Save Response</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUOTE MODAL -->
+<div class="overlay" id="quoteModalOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="quoteModalTitle">Add Transcript Clip</div>
+    <div class="field"><label>Quote Text</label><textarea id="qInputText" placeholder="Paste the quote here..." style="min-height:100px;"></textarea></div>
+    <div class="field"><label>Speaker Name</label><input type="text" id="qInputSpeaker" placeholder="e.g. Katie Bryant"></div>
+    <div class="field"><label>Role &amp; Firm</label><input type="text" id="qInputRole" placeholder="e.g. BDE, M3 Insurance"></div>
+    <div class="field"><label>Call Type</label><input type="text" id="qInputCall" placeholder="e.g. Demo Call"></div>
+    <div class="field"><label>Date</label><input type="date" id="qInputDate"></div>
+    <div class="field"><label>Context (optional)</label><textarea id="qInputContext" placeholder="Why this quote matters..." style="min-height:60px;"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeQuoteModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveQuote()">Save Clip</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMMENT MODAL -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-title" id="commentModalTitle">Add Feedback</div>
+    <div class="field"><label>From (Name &amp; Role)</label><input type="text" id="inputFrom" placeholder="e.g. Katie Bryant – BDE, M3 Insurance"></div>
+    <div class="field"><label>Source</label>
+      <select id="inputType"><option value="email">📧 Email</option><option value="survey">📋 Survey Free Form</option><option value="note">📝 Note</option></select>
+    </div>
+    <div class="field"><label>Date</label><input type="date" id="inputDate"></div>
+    <div class="field"><label>Comment / Excerpt</label><textarea id="inputText" placeholder="Paste the excerpt or write a note..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveComment()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PILOT_CONFIG = {firmName:"C2 Solutions",pilotDesc:"",stats:{calls:10,quotes:5,surveys:1,avgScore:"9.6"},sentimentVerdict:"",callCountLabel:10};
+const SURVEY_DATA = {
+  questions:[
+    {label:"Ease of Use & Speed",    sublabel:"of respondents gave BenefitFlow a high rating on ease of use and speed",                      color:"blue"},
+    {label:"ICP Identification",     sublabel:"of respondents found it easier to identify and focus on their ideal customer profile",         color:"green"},
+    {label:"Deep Research Value",    sublabel:"of respondents rated BenefitFlow's Deep Research and employer profile data as highly valuable", color:"green"},
+    {label:"Contact Data Accuracy",  sublabel:"of respondents rated BenefitFlow's contact data as more relevant and accurate",                color:"blue"},
+    {label:"Revenue Impact",         sublabel:"of respondents believe BenefitFlow will help them close more business in 2026 and beyond",     color:"green"},
+  ],
+  responses:[{name:"Jordon Test",firm:"Scott Insurance",preference:"BenefitFlow",scores:[9,10,10,9,10],openEnded:[{question:"Features you found in Zywave or other tools that you wish BenefitFlow included?",answer:"No — you have it all."},{question:"Any other feedback on your experience?",answer:"Not at this time."}]}]
+};
+const QUOTES=[
+  {text:"I can just start off real quick by saying, Chris, I'm super excited. My really close COI at Paylocity has BenefitFlow. And anytime I'm going after a prospect, I have her pull it up in BenefitFlow because the information it provides is <span class='quote-highlight'>much better than our tools</span>. So I'm really excited about this.",speaker:"Katie Bryant",role:"BDE, M3 Insurance",call:"Pilot Kickoff",date:"Mar 9, 2026",context:"Unsolicited testimonial — Katie had already been using BenefitFlow indirectly through a contact before the pilot started.",avatarColor:"#4B8BF4",initials:"KB"},
+  {text:"It's a really good tool. I really like it. The exporting of the company profile — I've sent that to a few co-workers on some deals where we're prospecting and they're just like, <span class='quote-highlight'>'What the hell is this?'</span> I'm impressed with it. I would love to see our company have it, if that's what you need to hear from me.",speaker:"Matt P. (matp)",role:"BDE, M3 Insurance",call:"Connect Call",date:"Apr 7, 2026",context:"Active pilot user sharing exports with colleagues, generating spontaneous internal advocacy and directly asking M3 to purchase.",avatarColor:"#8B5CF6",initials:"MP"},
+  {text:"I used to just go to the DOL and pull the Form 5500 — going back five or ten years to get all my answers. It's just so much easier to do that now. To me, it's <span class='quote-highlight'>way better than ZoomInfo</span> for what I'm looking for.",speaker:"Mary",role:"BDE, M3 Insurance",call:"Connect Call",date:"Mar 20, 2026",context:"Concrete before/after comparison — manual DOL lookups vs. BenefitFlow — and a direct positioning above ZoomInfo for her use case.",avatarColor:"#EC4899",initials:"MA"},
+  {text:"The insights on employee sentiment obviously allow me to be a bit <span class='quote-highlight'>more poignant with my outreach</span> versus just throwing a wet paper towel at the ball. The fact that it's all in one platform is very helpful.",speaker:"Matthew Specht",role:"BDE, M3 Insurance",call:"Demo Call",date:"Apr 6, 2026",context:"Articulates the strategic value of employee sentiment data for smarter prospecting and frames the consolidation benefit in a memorable, specific way.",avatarColor:"#F59E0B",initials:"MS"},
+  {text:"First glance, it's pretty impressive. It integrates and is kind of the <span class='quote-highlight'>best of both worlds</span>, honestly. I think it's a great tool, and it's something our entire team could use. I've been pretty impressed with this tool. It has a C2 connection, if you will, because that matters to us too.",speaker:"Tom",role:"Senior BDE, M3 Insurance",call:"Demo Call",date:"Dec 11, 2025",context:"Tom was preparing to introduce BenefitFlow to M3's VP of Business Development. This is internal champion language.",avatarColor:"#22C97B",initials:"TO"}
+];
+let comments = JSON.parse(localStorage.getItem('bf_comments') || '[]');
+let activeFilter = 'all';
+
+function saveComments() {
+  try { localStorage.setItem('bf_comments', JSON.stringify(comments)); } catch(e) {}
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('firmName').textContent=PILOT_CONFIG.firmName;
+  document.getElementById('callCount2').textContent=PILOT_CONFIG.callCountLabel;
+
+  // Restore saved pct values
+  const savedPref = localStorage.getItem('bf_pref_pct');
+  const savedClose = localStorage.getItem('bf_close_pct');
+  if(savedPref) document.getElementById('prefPctInput').textContent = savedPref;
+  if(savedClose) document.getElementById('closePctInput').textContent = savedClose;
+
+  renderSurvey();renderQuotes();renderComments();renderPie();
+  applyCardStates();
+});
+function switchTab(tab,btn){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+tab).classList.add('active');btn.classList.add('active');}
+const scoreOverrides = JSON.parse(localStorage.getItem('bf_score_overrides') || '{}');
+// Convert keys back to numbers
+Object.keys(scoreOverrides).forEach(k => { scoreOverrides[parseInt(k)] = scoreOverrides[k]; delete scoreOverrides[k]; });
+const responseCountOverrides={};
+
+function saveScoreOverrides() {
+  try { localStorage.setItem('bf_score_overrides', JSON.stringify(scoreOverrides)); } catch(e) {}
+}
+function savePieData() {
+  try { localStorage.setItem('bf_pie_data', JSON.stringify(pieData)); } catch(e) {}
+}
+function savePrefPcts() {
+  try {
+    const p = document.getElementById('prefPctInput');
+    const c = document.getElementById('closePctInput');
+    if(p) localStorage.setItem('bf_pref_pct', p.textContent.trim());
+    if(c) localStorage.setItem('bf_close_pct', c.textContent.trim());
+  } catch(e) {}
+}
+function getDisplayAvg(qi,avgs){return qi in scoreOverrides?scoreOverrides[qi]:(avgs[qi]||0);}
+function getDisplayCount(qi,n){return qi in responseCountOverrides?responseCountOverrides[qi]:n;}
+// ═══════════════════════════════════════════
+//  DISPLAY CARDS (score grid — add/delete/edit)
+// ═══════════════════════════════════════════
+const DEFAULT_CARDS = [
+  {id:'card_0', sublabel:'of respondents gave BenefitFlow a high rating on ease of use and speed',                      color:'blue',  pct:90},
+  {id:'card_1', sublabel:'of respondents found it easier to identify and focus on their ideal customer profile',         color:'green', pct:100},
+  {id:'card_2', sublabel:"of respondents rated BenefitFlow's Deep Research and employer profile data as highly valuable",color:'green', pct:100},
+  {id:'card_3', sublabel:"of respondents rated BenefitFlow's contact data as more relevant and accurate",                color:'blue',  pct:90},
+  {id:'card_4', sublabel:'of respondents believe BenefitFlow will help them close more business in 2026 and beyond',    color:'green', pct:100},
+];
+
+let displayCards = JSON.parse(localStorage.getItem('bf_display_cards') || JSON.stringify(DEFAULT_CARDS));
+
+function saveDisplayCards() {
+  try { localStorage.setItem('bf_display_cards', JSON.stringify(displayCards)); } catch(e) {}
+}
+
+function handleScoreEditCard(cardId, val) {
+  const num = parseFloat(val);
+  if (!isNaN(num) && num >= 0 && num <= 100) {
+    scoreOverrides[cardId] = Math.round(num);
+    const card = displayCards.find(c => c.id === cardId);
+    if (card) card.pct = Math.round(num);
+    saveDisplayCards();
+  }
+  saveScoreOverrides();
+}
+
+function updateCardLabel(cardId, text) {
+  const card = displayCards.find(c => c.id === cardId);
+  if (card) { card.sublabel = text.trim(); saveDisplayCards(); }
+}
+
+function deleteScoreCard(cardId) {
+  const btn = document.querySelector(`#scoreCard_${cardId} .ctrl-btn.del`);
+  if (!btn) return;
+  if (btn.dataset.confirming === 'true') {
+    // Second click — actually delete
+    displayCards = displayCards.filter(c => c.id !== cardId);
+    delete cardStates[cardId];
+    delete scoreOverrides[cardId];
+    saveDisplayCards(); saveCardStates(); saveScoreOverrides();
+    renderSurvey();
+  } else {
+    // First click — arm it
+    btn.dataset.confirming = 'true';
+    btn.textContent = '✓?';
+    btn.style.background = '#DC2626';
+    btn.style.color = '#fff';
+    btn.style.borderColor = '#DC2626';
+    // Auto-cancel after 2.5s
+    setTimeout(() => {
+      if (btn && btn.dataset.confirming === 'true') {
+        btn.dataset.confirming = 'false';
+        btn.textContent = '🗑';
+        btn.style.background = '';
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }
+    }, 2500);
+  }
+}
+
+function openAddCardModal() {
+  document.getElementById('newCardText').value = '';
+  document.getElementById('newCardPct').value = '90';
+  document.getElementById('addCardOverlay').classList.add('open');
+}
+function closeAddCardModal() {
+  document.getElementById('addCardOverlay').classList.remove('open');
+}
+function saveNewCard() {
+  const sublabel = document.getElementById('newCardText').value.trim();
+  const color = document.getElementById('newCardColor').value;
+  const pct = parseInt(document.getElementById('newCardPct').value) || 90;
+  if (!sublabel) { alert('Please enter a statement for the card.'); return; }
+  const id = 'card_' + Date.now();
+  displayCards.push({ id, sublabel, color, pct });
+  saveDisplayCards();
+  closeAddCardModal();
+  renderSurvey();
+}
+document.getElementById('addCardOverlay').addEventListener('click', function(e) { if(e.target===this) closeAddCardModal(); });
+
+function handleScoreEditCE(qi,val,avgs){
+  const num=parseFloat(val);
+  if(!isNaN(num)&&num>=0&&num<=10)scoreOverrides[qi]=Math.round(num*10)/10;
+  else delete scoreOverrides[qi];
+  saveScoreOverrides();
+}
+function handleScoreEdit(qi,val,avgs){const num=parseFloat(val);if(!isNaN(num)&&num>=0&&num<=10)scoreOverrides[qi]=Math.round(num*10)/10;else delete scoreOverrides[qi];saveScoreOverrides();const bar=document.getElementById('bar_'+qi);if(bar)bar.style.width=(getDisplayAvg(qi,avgs)/10*100)+'%';}
+function handleCountEdit(qi,val){const num=parseInt(val);if(!isNaN(num)&&num>=0)responseCountOverrides[qi]=num;else delete responseCountOverrides[qi];}
+// ═══════════════════════════════════════════
+//  CARD HIDE / LOCK STATE
+// ═══════════════════════════════════════════
+let cardStates = JSON.parse(localStorage.getItem('bf_card_states') || '{}');
+
+function saveCardStates() {
+  try { localStorage.setItem('bf_card_states', JSON.stringify(cardStates)); } catch(e) {}
+}
+
+function toggleStatCard(id, action) {
+  const wrap = document.getElementById('statCard_' + id);
+  const btn  = document.getElementById(action + '_' + id);
+  if (!cardStates[id]) cardStates[id] = {};
+
+  if (action === 'hide') {
+    cardStates[id].hidden = !cardStates[id].hidden;
+    wrap.classList.toggle('hidden-card', cardStates[id].hidden);
+    btn.classList.toggle('active', cardStates[id].hidden);
+  } else {
+    cardStates[id].locked = !cardStates[id].locked;
+    wrap.classList.toggle('locked-card', cardStates[id].locked);
+    btn.textContent = cardStates[id].locked ? '🔒' : '🔓';
+    btn.classList.toggle('active', cardStates[id].locked);
+    const input = id === 'pref' ? document.getElementById('prefPctInput') : document.getElementById('closePctInput');
+    if (input) input.contentEditable = cardStates[id].locked ? 'false' : 'true';
+  }
+  saveCardStates();
+}
+
+function toggleScoreCard(cardId, action) {
+  const card = document.getElementById('scoreCard_' + cardId);
+  if (!cardStates[cardId]) cardStates[cardId] = {};
+
+  if (action === 'hide') {
+    cardStates[cardId].hidden = !cardStates[cardId].hidden;
+    card.classList.toggle('hidden-card', cardStates[cardId].hidden);
+  } else {
+    cardStates[cardId].locked = !cardStates[cardId].locked;
+    card.classList.toggle('locked-card', cardStates[cardId].locked);
+    const input = document.getElementById('scoreInput_' + cardId);
+    const label = card.querySelector('.score-card-q');
+    if (input) input.contentEditable = cardStates[cardId].locked ? 'false' : 'true';
+    if (label) label.contentEditable = cardStates[cardId].locked ? 'false' : 'true';
+  }
+  saveCardStates();
+  // Re-render to update button states
+  renderSurvey();
+  applyCardStates();
+}
+
+function applyCardStates() {
+  // Apply to top two stat cards
+  ['pref','close'].forEach(id => {
+    const s = cardStates[id] || {};
+    const wrap = document.getElementById('statCard_' + id);
+    if (!wrap) return;
+    if (s.hidden) wrap.classList.add('hidden-card');
+    if (s.locked) wrap.classList.add('locked-card');
+    const hideBtn = document.getElementById('hide_' + id);
+    const lockBtn = document.getElementById('lock_' + id);
+    if (hideBtn) hideBtn.classList.toggle('active', !!s.hidden);
+    if (lockBtn) { lockBtn.textContent = s.locked ? '🔒' : '🔓'; lockBtn.classList.toggle('active', !!s.locked); }
+    const input = id === 'pref' ? document.getElementById('prefPctInput') : document.getElementById('closePctInput');
+    if (input && s.locked) input.contentEditable = 'false';
+  });
+}
+
+function renderSurvey(){
+  const{questions,responses}=SURVEY_DATA,n=responses.length;
+  const avgs=questions.map((q,qi)=>{if(n===0)return 0;const t=responses.reduce((s,r)=>s+(r.scores[qi]||0),0);return Math.round(t/n*10)/10;});
+  document.getElementById('revenueHero').innerHTML='';
+
+  document.getElementById('scoreCards').innerHTML=displayCards.map((card,ci)=>{
+    const pct = card.id in scoreOverrides ? scoreOverrides[card.id] : card.pct;
+    const colorClass = card.color;
+    const s = cardStates[card.id] || {};
+    return`<div class="score-card${s.hidden?' hidden-card':''}${s.locked?' locked-card':''}" id="scoreCard_${card.id}">
+      <div class="card-controls">
+        <button class="ctrl-btn${s.hidden?' active':''}" onclick="toggleScoreCard('${card.id}','hide')" title="${s.hidden?'Show':'Hide'}">👁</button>
+        <button class="ctrl-btn${s.locked?' active':''}" onclick="toggleScoreCard('${card.id}','lock')" title="${s.locked?'Unlock':'Lock'}">${s.locked?'🔒':'🔓'}</button>
+        <button class="ctrl-btn del" onclick="deleteScoreCard('${card.id}')" title="Delete">🗑</button>
+      </div>
+      <div style="display:flex;align-items:baseline;justify-content:center;gap:2px;margin-bottom:14px;">
+        <span contenteditable="${s.locked?'false':'true'}" class="score-num-editable ${colorClass}" id="scoreInput_${card.id}"
+          onblur="handleScoreEditCard('${card.id}',this.textContent)"
+          onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
+          style="min-width:40px;"
+        >${pct}</span>
+        <span style="font-family:'Inter',sans-serif;font-size:60px;font-weight:900;color:${colorClass==='blue'?'var(--blue)':'var(--green)'};line-height:1;">%</span>
+      </div>
+      <div class="score-card-q" contenteditable="${s.locked?'false':'true'}"
+        onblur="updateCardLabel('${card.id}',this.textContent)"
+        style="outline:none;cursor:text;"
+        title="Click to edit label"
+      >${card.sublabel}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('openResponses').innerHTML='';
+}
+function renderQuotes(){
+  document.getElementById('quotesList').innerHTML=QUOTES.map((q,qi)=>`<div class="quote-card"><div class="q-mark">"</div><div class="quote-text">${q.text}</div>${q.context?`<div class="quote-context">📌 ${q.context}</div>`:''}<div class="quote-footer"><div class="quote-speaker"><div class="speaker-av" style="background:${q.avatarColor}22;color:${q.avatarColor}">${q.initials}</div><div><div class="speaker-name">${q.speaker}</div><div class="speaker-role">${q.role}</div></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><div class="quote-tags"><span class="tag tag-call">${q.call}</span><span class="tag tag-date">📅 ${q.date}</span></div><div class="card-actions"><button class="icon-btn" onclick="editQuote(${qi})">✏️</button><button class="icon-btn del" onclick="deleteQuote(${qi})">🗑</button></div></div></div></div>`).join('');
+  document.getElementById('transcriptCount').textContent=QUOTES.length;
+}
+function renderComments(){
+  const list=document.getElementById('commentsList');
+  const filtered=activeFilter==='all'?comments.map((c,i)=>({...c,_idx:i})):comments.map((c,i)=>({...c,_idx:i})).filter(c=>c.type===activeFilter);
+  document.getElementById('commentCount').textContent=comments.length;
+  if(filtered.length===0){list.innerHTML=`<div class="empty"><div class="em-icon">💬</div><p>${comments.length===0?'No feedback yet — use the button above to add emails, survey responses, or notes.':'No items match this filter.'}</p></div>`;return;}
+  const icons={email:'📧',survey:'📋',note:'📝'};
+  list.innerHTML=filtered.map(c=>`<div class="comment-card"><div class="comment-icon ${c.type}">${icons[c.type]}</div><div class="comment-body"><div class="comment-top"><div class="comment-from">${c.from}<span class="source-badge badge-${c.type}">${c.type}</span></div><div style="display:flex;align-items:center;gap:8px;"><span class="comment-date">${c.date}</span><div class="card-actions"><button class="icon-btn" onclick="editComment(${c._idx})">✏️</button><button class="icon-btn del" onclick="deleteComment(${c._idx})">🗑</button></div></div></div><div class="comment-text">${c.text}</div></div></div>`).join('');
+}
+function filterComments(filter,btn){activeFilter=filter;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderComments();}
+let editingCommentIndex=null;
+function openModal(idx=null){editingCommentIndex=idx;const title=document.getElementById('commentModalTitle');if(idx!==null){const c=comments[idx];document.getElementById('inputFrom').value=c.from;document.getElementById('inputType').value=c.type;document.getElementById('inputText').value=c.text;const p=new Date(c.date);if(!isNaN(p))document.getElementById('inputDate').value=p.toISOString().split('T')[0];title.textContent='Edit Feedback';}else{document.getElementById('inputFrom').value='';document.getElementById('inputType').value='email';document.getElementById('inputText').value='';document.getElementById('inputDate').value=new Date().toISOString().split('T')[0];title.textContent='Add Feedback';}document.getElementById('modalOverlay').classList.add('open');}
+function editComment(idx){openModal(idx);}
+function deleteComment(idx){if(!confirm('Delete this feedback entry?'))return;comments.splice(idx,1);saveComments();renderComments();}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');editingCommentIndex=null;}
+function saveComment(){const from=document.getElementById('inputFrom').value.trim(),type=document.getElementById('inputType').value,date=document.getElementById('inputDate').value,text=document.getElementById('inputText').value.trim();if(!from||!text){alert('Please fill in at least the From and Comment fields.');return;}const d=date?new Date(date+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):'';if(editingCommentIndex!==null)comments[editingCommentIndex]={from,type,date:d,text};else comments.unshift({from,type,date:d,text});saveComments();closeModal();renderComments();}
+document.getElementById('modalOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+let editingSurveyIndex=null;
+function openSurveyModal(idx=null){editingSurveyIndex=idx;const{questions,responses}=SURVEY_DATA,r=idx!==null?responses[idx]:null;document.getElementById('surveyModalTitle').textContent=idx!==null?'Edit Survey Response':'Add Survey Response';document.getElementById('sInputName').value=r?r.name:'';document.getElementById('sInputFirm').value=r?r.firm:'';document.getElementById('sInputPreference').value=r?r.preference:'BenefitFlow';document.getElementById('sScoreFields').innerHTML=questions.map((q,qi)=>`<div class="field" style="display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;margin-bottom:12px;"><label style="margin-bottom:0;font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400;">${q.label}<span style="display:block;font-size:11px;color:var(--dim);margin-top:2px;">${q.sublabel}</span></label><input type="number" id="sScore_${qi}" min="1" max="10" value="${r?r.scores[qi]:''}" placeholder="1–10" style="width:64px;text-align:center;font-size:18px;font-weight:700;"></div>`).join('');const oeTemplates=responses[0]?.openEnded||[];document.getElementById('sOpenEndedFields').innerHTML=oeTemplates.map((oe,oi)=>`<div class="field"><label>${oe.question}</label><textarea id="sOE_${oi}" placeholder="Response...">${r&&r.openEnded&&r.openEnded[oi]?r.openEnded[oi].answer:''}</textarea></div>`).join('');document.getElementById('surveyModalOverlay').classList.add('open');}
+function closeSurveyModal(){document.getElementById('surveyModalOverlay').classList.remove('open');editingSurveyIndex=null;}
+function saveSurveyResponse(){const name=document.getElementById('sInputName').value.trim(),firm=document.getElementById('sInputFirm').value.trim(),preference=document.getElementById('sInputPreference').value;if(!name||!firm){alert('Please fill in Name and Firm.');return;}const scores=SURVEY_DATA.questions.map((_,qi)=>{const v=parseInt(document.getElementById('sScore_'+qi).value);return isNaN(v)?0:Math.min(10,Math.max(1,v));});const oeTemplates=SURVEY_DATA.responses[0]?.openEnded||[];const openEnded=oeTemplates.map((oe,oi)=>({question:oe.question,answer:(document.getElementById('sOE_'+oi)?.value||'').trim()}));const entry={name,firm,preference,scores,openEnded};if(editingSurveyIndex!==null)SURVEY_DATA.responses[editingSurveyIndex]=entry;else SURVEY_DATA.responses.push(entry);closeSurveyModal();renderSurvey();}
+function deleteSurveyResponse(idx){if(!confirm('Delete response from '+SURVEY_DATA.responses[idx].name+'?'))return;SURVEY_DATA.responses.splice(idx,1);renderSurvey();}
+document.getElementById('surveyModalOverlay').addEventListener('click',function(e){if(e.target===this)closeSurveyModal();});
+const AVATAR_COLORS=['#4B8BF4','#8B5CF6','#EC4899','#F59E0B','#22C97B','#EF4444','#06B6D4','#F97316'];
+let colorIndex=AVATAR_COLORS.length,editingQuoteIndex=null;
+function openQuoteModal(idx=null){editingQuoteIndex=idx;const title=document.getElementById('quoteModalTitle');if(idx!==null){const q=QUOTES[idx];document.getElementById('qInputText').value=q.text.replace(/<span class='quote-highlight'>(.*?)<\/span>/g,'$1');document.getElementById('qInputSpeaker').value=q.speaker;document.getElementById('qInputRole').value=q.role;document.getElementById('qInputCall').value=q.call;document.getElementById('qInputContext').value=q.context||'';const p=new Date(q.date);if(!isNaN(p))document.getElementById('qInputDate').value=p.toISOString().split('T')[0];title.textContent='Edit Transcript Clip';}else{['qInputText','qInputSpeaker','qInputRole','qInputCall','qInputContext'].forEach(id=>{document.getElementById(id).value='';});document.getElementById('qInputDate').value=new Date().toISOString().split('T')[0];title.textContent='Add Transcript Clip';}document.getElementById('quoteModalOverlay').classList.add('open');}
+function editQuote(idx){openQuoteModal(idx);}
+function deleteQuote(idx){if(!confirm('Delete this transcript clip?'))return;QUOTES.splice(idx,1);renderQuotes();}
+function closeQuoteModal(){document.getElementById('quoteModalOverlay').classList.remove('open');editingQuoteIndex=null;}
+function saveQuote(){const text=document.getElementById('qInputText').value.trim(),speaker=document.getElementById('qInputSpeaker').value.trim(),role=document.getElementById('qInputRole').value.trim(),call=document.getElementById('qInputCall').value.trim(),date=document.getElementById('qInputDate').value,context=document.getElementById('qInputContext').value.trim();if(!text||!speaker){alert('Please fill in at least the Quote and Speaker fields.');return;}const d=date?new Date(date+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):'';const initials=speaker.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();if(editingQuoteIndex!==null){QUOTES[editingQuoteIndex]={...QUOTES[editingQuoteIndex],text,speaker,role,call,date:d,context,initials};}else{const avatarColor=AVATAR_COLORS[colorIndex%AVATAR_COLORS.length];colorIndex++;QUOTES.unshift({text,speaker,role,call,date:d,context,avatarColor,initials});}closeQuoteModal();renderQuotes();}
+document.getElementById('quoteModalOverlay').addEventListener('click',function(e){if(e.target===this)closeQuoteModal();});
+const PIE_COLORS=['#4F83F0','#EA4335','#FBBC04','#34A853','#9C27B0','#00ACC1','#E91E63','#FF7043','#8BC34A','#607D8B'];
+let pieData = JSON.parse(localStorage.getItem('bf_pie_data') || JSON.stringify([{firm:'McGohan Brabender',responses:0},{firm:'Holmes Murphy',responses:2},{firm:'Scott Insurance',responses:1},{firm:'Conner Strong',responses:0},{firm:'Sterling Seacrest & Pritchard',responses:4},{firm:'M3 Insurance',responses:0},{firm:'The Partners Group',responses:1}]));
+let pieTotalForCounts=8;
+function syncCountsFromPie(total){pieTotalForCounts=total;document.querySelectorAll('.resp-count-input').forEach(el=>{el.value=total;});}
+function renderPie(){
+  const canvas=document.getElementById('pieCanvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,r=Math.min(W,H)/2-6;
+  ctx.clearRect(0,0,W,H);
+  const active=pieData.filter(d=>d.responses>0),total=active.reduce((s,d)=>s+d.responses,0);
+  syncCountsFromPie(total);
+  document.getElementById('pieResponseCount').textContent=total+' response'+(total!==1?'s':'');
+  if(total===0){ctx.fillStyle='rgba(0,0,0,.06)';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9CA3AF';ctx.font='12px Figtree,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('No responses',cx,cy);document.getElementById('pieLegend').innerHTML='';return;}
+  let angle=-Math.PI/2;
+  const slices=active.map(d=>{const colorIdx=pieData.indexOf(d),pct=d.responses/total,sweep=pct*Math.PI*2,s={...d,pct,startAngle:angle,sweep,color:PIE_COLORS[colorIdx%PIE_COLORS.length]};angle+=sweep;return s;});
+  slices.forEach(s=>{ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,s.startAngle,s.startAngle+s.sweep);ctx.closePath();ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle='#F7F4EF';ctx.lineWidth=2;ctx.stroke();if(s.pct>0.07){const mid=s.startAngle+s.sweep/2;ctx.fillStyle='#fff';ctx.font='bold 11px Figtree,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Math.round(s.pct*100)+'%',cx+Math.cos(mid)*r*.62,cy+Math.sin(mid)*r*.62);}});
+  document.getElementById('pieLegend').innerHTML=pieData.map((d,i)=>`<div class="pie-legend-row"><div class="pie-dot" style="background:${PIE_COLORS[i%PIE_COLORS.length]}"></div><input type="text" class="pie-firm-input" value="${d.firm}" onchange="pieData[${i}].firm=this.value;savePieData();renderPie()"><input type="number" min="0" class="pie-count-input" value="${d.responses}" oninput="pieData[${i}].responses=parseInt(this.value)||0;savePieData();renderPie()"><button onclick="deletePieFirm(${i})" class="icon-btn del" style="opacity:.35;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='.35'">🗑</button></div>`).join('');
+}
+function addPieFirm(){pieData.push({firm:'New Firm',responses:0});savePieData();renderPie();}
+function deletePieFirm(i){pieData.splice(i,1);savePieData();renderPie();}
+</script>
+</body>
+</html>
